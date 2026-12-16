@@ -1,0 +1,19 @@
+VoltPlan - Karnataka EV charging infrastructure planning (self-contained site)
+
+Open:   double-click index.html (Chrome, Edge or Firefox). No install, server or internet needed.
+Share:  send this whole folder (zip it), or upload it unchanged to any static host
+        (GitHub Pages, Netlify, Vercel, S3, an intranet web server); index.html is the one link.
+
+Contents
+  index.html        the site: every module, both charger maps, the five-phase scenario workspace
+  voltplan-data.js  the single database every module reads (all data files, with SHA-256 of each source)
+  app.bundle.js     the application code
+  src/, public/     styles and the hero image
+
+Internet is used for one thing: Stadia street tiles behind the BEE map and the workspace map. If this folder was built with a Stadia API
+key they load everywhere (from disk or any web address); otherwise only on localhost or a domain registered with
+Stadia Maps. Wherever they cannot load (no key, offline) both maps draw their built-in road map (OpenStreetMap major
+roads, cities and towns) instead. Nothing else needs a network connection.
+
+Scenarios you save are kept in this browser only (localStorage); use Export JSON in the workspace to keep them.
+Rebuild from the repository with: python scripts/build_site.py

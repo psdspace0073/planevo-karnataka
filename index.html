@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#1D2B3D" />
+    <meta name="description" content="Planevo: evidence-led planning of public EV charging infrastructure." />
+    <title>Planevo — EV charging infrastructure planning</title>
+    <link rel="preload" as="image" href="public/images/ev-charging-hero.jpg" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="src/styles.css" />
+    <link rel="stylesheet" href="src/scenario-workspace.css" />
+    <link rel="stylesheet" href="src/design-system.css" />
+    <link rel="stylesheet" href="src/scalability-roadmap.css" />
+    <script defer src="voltplan-data.js"></script>
+    <script defer src="app.bundle.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="#welcome" aria-label="Planevo home">
+        <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M17.8 3.5 7.2 17h7.1l-1.2 11.5L25 14.2h-7.3z"/></svg></span>
+        <span>Plan<span>evo</span><small>KARNATAKA · PLANNING INTELLIGENCE</small></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="ds-nav" id="site-nav" aria-label="Main navigation">
+        <a href="#home" data-nav="home"><span class="ds-nav-index">01</span>Overview</a>
+        <!-- the one Scenario Workspace button (the former "Open workspace" duplicate is gone); hover or focus lists its sections, page-views.js opens them -->
+        <div class="ds-nav-ws">
+          <a class="ds-nav-primary" href="#scenario-workspace" data-nav="scenario-workspace" aria-haspopup="true"><span class="ds-nav-index">02</span>Scenario Workspace<svg class="ds-nav-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></a>
+          <ul class="ds-nav-menu" aria-label="Scenario Workspace sections">
+            <li><a href="#scenario-workspace" data-ws-go="[data-activity-calendar]">Activity calendar<small>Registrations and planning dates</small></a></li>
+            <li><a href="#scenario-workspace" data-ws-go=".sw-left">Planning phases<small>Simple cards or the five analyst phases</small></a></li>
+            <li><a href="#scenario-workspace" data-ws-go=".sw-center">Map<small>District units, layers and the plan</small></a></li>
+            <li><a href="#scenario-workspace" data-ws-go=".sw-right">Numbers at a glance<small>Verdict, Act first and charts</small></a></li>
+            <li><a href="#scenario-workspace" data-ws-go='[data-sw-nav="portfolio"]'>Portfolio<small>Planned sites, upgrade or build</small></a></li>
+            <li><a href="#scenario-workspace" data-ws-go='[data-sw-nav="geography"]'>Geographic distribution<small>Units, budget, highways, ESCOM and town</small></a></li>
+            <li><a href="#scenario-workspace" data-ws-go='[data-sw-nav="finance"]'>Financial plan</a></li>
+            <li><a href="#scenario-workspace" data-ws-go='[data-action="compare-mode"]'>Compare plans</a></li>
+            <li><a href="#scenario-workspace" data-ws-go='[data-action="lookup"]'>Intelligence lookup</a></li>
+            <li><a href="#scenario-workspace" data-ws-go='[data-action="panel-plans"]'>Saved plans</a></li>
+            <li><a href="#scenario-workspace" data-ws-go='[data-sw-nav="decision"]'>Decision file</a></li>
+            <li><a href="#scenario-workspace" data-ws-go='[data-action="panel-history"]'>History</a></li>
+          </ul>
+        </div>
+        <a href="#scalability-roadmap" data-nav="scalability-roadmap"><span class="ds-nav-index">03</span><span class="rm-nav-long">Scalability&nbsp;</span>Roadmap</a>
+        <a href="#evidence-data" data-nav="evidence-data"><span class="ds-nav-index">04</span>Evidence &amp; Data</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <!-- 00 Landing page (design system p.23 Ref 12, call to action on imagery): one quiet line and one Copper outline button that opens
+           the Scenario Workspace. The former landing content is now the Overview page (#home). -->
+      <section class="lp on-dark" id="welcome" aria-labelledby="lp-title">
+        <div class="lp-inner">
+          <p class="lp-kicker">Planevo · Karnataka pilot</p>
+          <h1 id="lp-title">Ready to plan Karnataka?</h1>
+          <p class="lp-lede">See where the state runs short of public charging, what a budget buys and when each district must decide, with every number traced to its source.</p>
+          <div class="lp-actions">
+            <a class="button ds-btn-copper-outline lp-cta" href="#scenario-workspace">Scenario Workspace <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="lp-link" href="#home">Overview first</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 01 Overview: one-screen landing (design system p.21 landing page, p.24 motion, p.05 type). Everything above the workspace fits the
+           first screen on desktop: promise, one primary action, the live Karnataka figures, the live map sheet and the five phases. -->
+      <section class="hero on-dark ld" id="home" aria-labelledby="hero-title">
+        <div class="ld-decor" aria-hidden="true"><div class="ld-photo"></div><svg class="ld-contours" data-ld-contours focusable="false"></svg></div>
+        <div class="ld-grid">
+          <div class="ld-copy">
+            <p class="ld-kicker">Karnataka pilot · PM E-DRIVE ready</p>
+            <h1 id="hero-title">Plan Karnataka’s chargers before the shortage arrives.</h1>
+            <p class="ld-lede">One live engine joins VAHAN registrations, every listed charger, highway and town coverage norms and PM E-DRIVE costs. Set a budget or pick a district to see where the state runs short, what the money buys and when each district must decide.</p>
+            <div class="ld-actions"><a class="button button-primary ld-cta ds-pill" href="#scenario-workspace">Open the planning workspace</a><a class="ld-link" href="#evidence-data">Check the evidence</a></div>
+            <section class="ld-today" id="overview-snapshot" aria-labelledby="snapshot-title" aria-live="polite">
+              <div class="ld-today-head"><h2 id="snapshot-title">Karnataka today</h2><span data-snapshot-asof>Loading engine…</span></div>
+              <div class="ld-figures ds-kpis" data-snapshot-kpis><p class="ds-loading">Computing the baseline from the engine bundle…</p></div>
+              <div class="ld-foot">
+                <p class="ds-freshness" data-snapshot-freshness></p>
+                <details class="ld-pop ld-caveats"><summary data-caveat-summary>What these numbers don’t show</summary><ul class="ds-alerts" data-snapshot-alerts aria-label="Important data alerts"></ul></details>
+              </div>
+            </section>
+          </div>
+          <figure class="ld-sheet" aria-labelledby="map-preview-title">
+            <div class="ld-sheet-frame">
+              <span class="ld-tick ld-tick-n" aria-hidden="true">18°N</span><span class="ld-tick ld-tick-s" aria-hidden="true">11°N</span><span class="ld-tick ld-tick-w" aria-hidden="true">74°E</span><span class="ld-tick ld-tick-e" aria-hidden="true">78°E</span>
+              <a class="ds-map-preview ld-map" href="#scenario-workspace" data-map-preview aria-label="Open the live map in the planning workspace"><span class="ds-loading">Drawing the live map…</span></a>
+            </div>
+            <figcaption><b id="map-preview-title">Live map · district units and the current plan</b><span>Drawn by the same engine as the workspace. Select it to open the full map.</span></figcaption>
+          </figure>
+        </div>
+        <!-- the five workspace phases, saved plans and what is built (kept from the former overview previews) -->
+        <section class="ld-strip" id="overview-previews" aria-labelledby="overview-previews-title">
+          <h2 id="overview-previews-title" class="ld-strip-title">How a plan is built</h2>
+          <ol class="ld-steps ds-phase-list">
+            <li><b>01</b><span>Evidence &amp; supply<small>which listed chargers count</small></span></li>
+            <li><b>02</b><span>Demand &amp; adoption<small>EVs, energy, where people live</small></span></li>
+            <li><b>03</b><span>Capacity &amp; need<small>gaps, states, shortage dates</small></span></li>
+            <li><b>04</b><span>Costs &amp; grid<small>PM E-DRIVE split and screens</small></span></li>
+            <li><b>05</b><span>Sites &amp; delivery<small>the budgeted portfolio</small></span></li>
+          </ol>
+          <div class="ld-strip-more">
+            <details class="ld-pop ld-pop-up"><summary>Saved plans</summary><div class="ld-pop-body"><span class="ds-card-label">Saved plans in this browser</span><ul class="ds-recent" data-recent-plans><li>None saved yet.</li></ul></div></details>
+            <details class="ld-pop ld-pop-up"><summary>What’s built</summary><div class="ld-pop-body"><ul class="ds-sections" aria-label="Platform sections and their status">
+              <li><b>Scenario Workspace</b><span class="ds-badge is-available">Available</span> Live engine, map, numbers at a glance, portfolio and district units.</li>
+              <li><b>Intelligence Map</b><span class="ds-badge is-available">In workspace</span> Expand the workspace map to full screen. A dedicated map page is not built yet.</li>
+              <li><b>Evidence &amp; Data</b><span class="ds-badge is-available">Available</span> Source catalogue (with registrations by RTO), completeness and coverage. Uploads and versioning are not built yet.</li>
+              <li><b>Reports &amp; Exports</b><span class="ds-badge is-planned">Planned</span> Today: JSON, GeoJSON and CSV exports from the workspace.</li>
+              <li><b>Implementation Tracker</b><span class="ds-badge is-planned">Planned</span> Needs agency submissions or official records; nothing is tracked yet.</li>
+            </ul></div></details>
+          </div>
+        </section>
+      </section>
+
+      <!-- Listed to usable (design system p.14 moat chart, p.19 item 4): the product's core argument on page one. ds-shell.js fills it. -->
+      <section class="ds-band" id="listed-to-usable" aria-labelledby="wf-title">
+        <div class="ds-band-inner">
+          <div class="ds-band-copy"><span class="ds-kicker">From listed to usable</span><h2 id="wf-title">Karnataka lists thousands of charging sites. No source says how many work.</h2>
+            <p>Each step narrows the listed sites to those a car driver could use. Operating status is recorded by no source held, so the last step is shown as unknown, never as zero.</p></div>
+          <figure class="ds-wf-host" data-ds-waterfall><p class="ds-loading">Waiting for the engine baseline…</p></figure>
+        </div>
+      </section>
+
+      <!-- 02 Scenario Workspace: existing implementation preserved -->
+      <section class="sw-module day-two-module" id="scenario-workspace" aria-labelledby="scenario-workspace-title">
+        <div class="day-two-heading"><div><span class="day-two-kicker">02 / SCENARIO WORKSPACE · LIVE ENGINE · FIVE PHASES</span><h2 id="scenario-workspace-title">Scenario workspace: change any parameter, see what moves</h2></div></div>
+        <div data-sw-root><p class="module-load-note" role="status">Loading engine bundle…</p></div>
+      </section>
+
+      <!-- 04 Evidence & Data: relocated catalogue (with S26 registrations by RTO), completeness, coverage and caveats (Data Registry precursor) -->
+      <section class="ds-section" id="evidence-data" aria-labelledby="evidence-data-title">
+        <div class="ds-section-head"><div><span class="ds-kicker">03 / Evidence &amp; Data</span><h2 id="evidence-data-title">Evidence &amp; data</h2><p>Every dataset the platform uses, with its coverage, units, completeness and known limitations. This section will grow into the Data Registry; upload, replacement and version management are not built yet.</p></div><span class="day-two-badge">KARNATAKA SCOPE</span></div>
+
+        <section class="day-two-module" id="evidence-module" aria-labelledby="evidence-title">
+          <div class="day-two-heading"><div><span class="day-two-kicker">SOURCE CATALOGUE · LOCAL SOURCE FILES</span><h2 id="evidence-title">Datasets</h2><p>Browse source coverage, availability, record units and known limitations. Counts describe the stated source unit, not confirmed physical stations.</p></div></div>
+          <div data-evidence-loading class="module-load-note" role="status">Loading local evidence catalogue…</div>
+          <div data-evidence-content hidden>
+            <div class="module-filters"><label for="evidence-search">Search sources<input id="evidence-search" type="search" placeholder="Source ID, name, geography or period" /></label><label for="evidence-status-filter">Availability<select id="evidence-status-filter"><option value="all">All statuses</option><option value="available">Available</option><option value="partial">Partial</option><option value="pending">Pending</option><option value="unavailable">Unavailable</option></select></label><span id="evidence-result-count" class="module-result-count" aria-live="polite"></span></div>
+            <div id="evidence-list" class="evidence-list"></div>
+            <p class="module-source-note">Catalogue from project source inventory and checked files. Older source registers preserve historical acquisition status; missing inputs are shown as unavailable or pending.</p>
+          </div>
+
+          <!-- S26 registrations by RTO and year: raw-evidence lookup, folded into Datasets (was the separate "Annual RTO comparison" section) -->
+          <details class="demand-module ds-rto-panel" id="demand-module" aria-labelledby="demand-title">
+            <summary><span class="ds-rto-summary"><span class="day-two-kicker">OBSERVED REGISTRATIONS · NOT ACTIVE FLEET · S26</span><b id="demand-title">Registrations by RTO, per year</b><small id="demand-period">Loading Karnataka registration period…</small></span><span class="day-two-badge partial-badge" id="demand-2026-label">2026 PARTIAL</span></summary>
+          <div data-demand-loading class="module-load-note" role="status">Loading observed S26 registration data…</div>
+          <div data-demand-content hidden>
+            <div class="demand-definition" id="demand-definition"></div>
+            <div class="demand-rto-header"><div><p>RTO is not a district. No district or neighbourhood attribution is applied.</p></div><div class="module-filters compact-filters"><label for="demand-year">Calendar year<select id="demand-year"></select></label><label for="demand-rto">RTO selection<select id="demand-rto"><option value="">All RTOs</option></select></label><label for="demand-rto-search">Search RTO<input id="demand-rto-search" type="search" placeholder="Code or RTO name" /></label></div></div>
+            <p id="demand-rto-count" class="module-result-count" aria-live="polite"></p>
+            <p id="demand-rto-detail" class="demand-selection-note"></p>
+            <div class="demand-table-wrap"><table class="demand-table"><thead><tr><th scope="col">RTO</th><th scope="col">Published BEV sum</th><th scope="col">Months with value</th><th scope="col">Publication gaps</th></tr></thead><tbody id="demand-rto-rows"></tbody></table></div>
+            <p class="module-source-note">Annual sums are calculated from nonblank S26 monthly values; they are not zero-filled S28 outputs. For 2026, the source period ends in September. Values are new registration flows, not active fleet stock.</p>
+          </div>
+          </details>
+
+          <!-- Which published charger count to quote (was a separate section); src/modules/charger-counts.js fills it -->
+          <details class="ds-rto-panel" id="charger-counts" aria-labelledby="charger-counts-title">
+            <summary><span class="ds-rto-summary"><span class="day-two-kicker">OFFICIAL FIGURES</span><b id="charger-counts-title">Which charger count to quote</b><small>Why published charger counts differ, and the statement to use.</small></span></summary>
+          </details>
+
+          <!-- Charger-record completeness and Census 2011 district coverage (was a separate section) -->
+          <details class="ds-rto-panel" id="gap-analysis-module" aria-labelledby="gap-analysis-title">
+            <summary><span class="ds-rto-summary"><span class="day-two-kicker">DATASET QUALITY · GEOGRAPHIC COVERAGE</span><b id="gap-analysis-title">Completeness and district coverage of charger records</b><small>How much each charger source records, and where OCM and OSM records fall on Census 2011 districts. Data-quality indicators, not a shortage assessment.</small></span><span class="gap-status-badge">NO GAP SCORE</span></summary>
+          <div data-gap-loading class="module-load-note" role="status">Loading checksum-verified charging records and coverage summaries…</div>
+          <div data-gap-content hidden>
+            <div class="ds-data-grid">
+              <section class="gap-panel" aria-labelledby="gap-quality-title"><div class="gap-panel-heading"><div><h3 id="gap-quality-title">Evidence completeness</h3><p>Missing fields in each source snapshot</p></div></div><div id="gap-quality" class="gap-quality"></div><p class="gap-source-note">Blank means not recorded. It is not zero, unavailable capacity, or evidence of a failed charger.</p></section>
+              <aside class="ds-caveats" aria-labelledby="caveats-title">
+                <h3 id="caveats-title">Data limitations and caveats</h3>
+                <ul>
+                  <li><b>No records is not no infrastructure.</b> A district with no OCM or OSM entries in these snapshots may still have chargers missing from the sources. The inventory is not complete or independently verified.</li>
+                  <li><b>Listed is not operational.</b> No source records operating status for individual sites; BEE rows are charger entries, not stations; OSM capacity tags count vehicles, not kW.</li>
+                  <li><b>Demand stays separate.</b> S26 reports registrations by RTO; charger records map to Census 2011 districts. No authoritative RTO boundary exists, so demand is attributed by registering office (an estimate).</li>
+                  <li><b>A real adequacy assessment would need</b> a complete, field-verified charger inventory; consistent rated power, availability and utilisation; authoritative RTO geography; and observed travel and charging-demand evidence.</li>
+                </ul>
+              </aside>
+            </div>
+            <section class="gap-panel gap-district-panel" aria-labelledby="gap-district-title"><div class="gap-panel-heading"><div><h3 id="gap-district-title">District record coverage</h3><p>Separate source counts; one district without mapped records in either selected snapshot is flagged for verification.</p></div><span id="gap-district-caption" class="gap-result-count" aria-live="polite"></span></div><div class="gap-table-wrap"><table class="gap-table"><thead><tr><th scope="col">Census 2011 district</th><th scope="col">OCM records</th><th scope="col">OSM records</th><th scope="col">Evidence status</th><th scope="col">Boundary note</th></tr></thead><tbody id="gap-district-rows"></tbody></table></div><p class="gap-source-note">Point-in-polygon assignment uses 2011 Census district boundaries. Vijayanagar is not a separate polygon; unassigned points remain unassigned. “No records” refers only to these source snapshots, not actual charger absence.</p></section>
+
+            <details class="gap-panel gap-inventory-panel"><summary><span><b>Source-separated record inventory</b><small>Search individual OCM and OSM records and inspect reported attributes.</small></span><span class="gap-result-count" id="gap-inventory-count"></span></summary><div class="gap-inventory-controls"><label for="gap-source-filter">Source<select id="gap-source-filter"><option value="ALL">Both source layers</option><option value="OCM">OCM only</option><option value="OSM">OSM only</option></select></label><label for="gap-record-search">Search records<input id="gap-record-search" type="search" placeholder="Record ID, name, district or tag" /></label></div><div class="gap-table-wrap gap-record-wrap"><table class="gap-table"><thead><tr><th scope="col">Source / record</th><th scope="col">Name / operator</th><th scope="col">Coordinates</th><th scope="col">District (2011)</th><th scope="col">Reported status / access</th><th scope="col">Missing attributes</th></tr></thead><tbody id="gap-record-rows"></tbody></table></div><p class="gap-source-note">Only retained Karnataka source rows are listed. OCM status is crowd-sourced and not independently verified; OSM does not provide operational status in S11. OSM capacity tags count vehicle places, not kW. Per-record OCM provider/licence fields are retained in the exported inventory; check them before reuse. OSM use follows ODbL attribution/share-alike requirements.</p></details>
+
+            <details class="gap-panel gap-method"><summary>Methodology, confidence and omitted comparisons</summary><div id="gap-methodology" class="gap-methodology"></div></details>
+          </div>
+          </details>
+
+          <!-- Engine input checks for S37 population and S46 demand factors (was a separate section); scenario-workspace.js fills [data-quality-host] -->
+          <details class="ds-rto-panel" id="data-quality-module" aria-labelledby="data-quality-title">
+            <summary><span class="ds-rto-summary"><span class="day-two-kicker">ENGINE INPUT QUALITY · STATIC EVIDENCE</span><b id="data-quality-title">Population and demand input checks</b><small>Checks on the population (S37) and demand-factor (S46) inputs inside the engine bundle. They describe the data, not a scenario, so they do not change with workspace settings.</small></span><span class="ds-badge is-static">STATIC</span></summary>
+          <div data-quality-host><p class="module-load-note" role="status">Waiting for the engine bundle…</p></div>
+          </details>
+        </section>
+        <!-- On hold (not shown, implementations kept for later evaluation): the stand-alone BEE charging-infrastructure map and the interactive OCM/OSM charger-record map. The Scenario Workspace map is the primary map. -->
+      </section>
+
+      <!-- 03 Scalability Roadmap (page-views.js "roadmap"): static infographic of NATIONAL_SCALABILITY_STRATEGY.md, after
+           Gemini_Generated_Image_p2wx5up2wx5up2wx.png. Frontend only: no data, no engine. -->
+      <section class="rm" id="scalability-roadmap" aria-labelledby="rm-title">
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+          <defs>
+            <symbol id="rmi-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+            <symbol id="rmi-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/><circle cx="12" cy="12" r="7"/></symbol>
+            <symbol id="rmi-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+            <symbol id="rmi-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+            <symbol id="rmi-sliders" viewBox="0 0 24 24"><path d="M3 7h11M18 7h3M3 17h3M10 17h11"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+            <symbol id="rmi-merge" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M6 8.5v7M8.5 6c5 0 7 2 7.5 3.5M8.5 18c5 0 7-2 7.5-3.5"/></symbol>
+            <symbol id="rmi-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+            <symbol id="rmi-share" viewBox="0 0 24 24"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></symbol>
+            <symbol id="rmi-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+            <symbol id="rmi-layout" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></symbol>
+            <symbol id="rmi-funnel" viewBox="0 0 24 24"><path d="M3 4h18l-7 8v7l-4 2v-9Z"/></symbol>
+            <symbol id="rmi-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M8 17v-5M13 17V8M18 17v-9"/></symbol>
+            <symbol id="rmi-map" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Z"/><path d="M9 3v15M15 6v15"/></symbol>
+            <symbol id="rmi-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></symbol>
+            <symbol id="rmi-rupee" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 8h6M9 11h6M11 8c3 0 3 3 0 3H9l5 5"/></symbol>
+            <symbol id="rmi-building" viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6M9 11h.01M15 11h.01"/></symbol>
+            <symbol id="rmi-network" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7.5 6h9M6.3 8.2l4.4 7.6M17.7 8.2l-4.4 7.6"/></symbol>
+            <symbol id="rmi-ka" viewBox="0 0 24 24"><path d="M9 2 7 5l1 3-3 2 1 4-2 3 3 2 1 3 4-1 2-3 3-1-1-4 2-3-3-2V4l-3-1Z"/></symbol>
+          </defs>
+        </svg>
+
+        <header class="rm-title">
+          <h1 id="rm-title">EV Infra Map India: National Scalability Roadmap</h1>
+          <p>National scalability roadmap — strategic blueprint</p>
+        </header>
+        <div class="rm-banner">
+          <h2>One shared intelligence foundation · Independent state planning · Connected national infrastructure</h2>
+          <p>How Karnataka’s EV infrastructure planning platform can evolve into a nationally connected system for EV infrastructure intelligence, benchmarking, and inter-state coordination.</p>
+        </div>
+
+        <div class="rm-body">
+          <!-- Row 1 -->
+          <div class="rm-row">
+            <section class="rm-block" aria-labelledby="rm-problem">
+              <h3 id="rm-problem">The problem &amp; opportunity <span>(current fragmentation vs. common pipeline)</span></h3>
+              <div class="rm-problem">
+                <div class="rm-panel rm-panel-grey">
+                  <p class="rm-panel-head">Current state:<br />disconnected data &amp; institutional silos</p>
+                  <svg class="rm-net" viewBox="-72 0 424 250" role="img" aria-label="Six data holders linked by inconsistent, dashed connections">
+                    <g class="rm-net-red"><path d="M112 52 232 70M112 52 58 128M112 52 238 160M112 52 172 228M232 70 58 128M58 128 62 200M62 200 172 228M238 160 172 228"/></g>
+                    <g class="rm-net-amber"><path d="M232 70 62 200M232 70 238 160M58 128 238 160M112 52 62 200M58 128 172 228M238 160 62 200"/></g>
+                    <g class="rm-net-node"><circle cx="112" cy="52" r="14"/><circle cx="232" cy="70" r="14"/><circle cx="58" cy="128" r="14"/><circle cx="238" cy="160" r="14"/><circle cx="62" cy="200" r="14"/><circle cx="172" cy="228" r="14"/></g>
+                    <g class="rm-net-label">
+                      <text x="88" y="40" text-anchor="end"><tspan font-weight="700">BEE</tspan><tspan x="88" dy="14">(charging listings)</tspan></text>
+                      <text x="252" y="66"><tspan font-weight="700">VAHAN</tspan><tspan x="252" dy="14">(vehicle</tspan><tspan x="252" dy="14">registrations)</tspan></text>
+                      <text x="38" y="112" text-anchor="end"><tspan font-weight="700">State</tspan><tspan x="38" dy="14" font-weight="700">Transport</tspan><tspan x="38" dy="14" font-weight="700">Depts</tspan></text>
+                      <text x="258" y="164" font-weight="700">State GIS</text>
+                      <text x="42" y="198" text-anchor="end"><tspan font-weight="700">DISCOMs</tspan><tspan x="42" dy="14">(power utilities)</tspan></text>
+                      <text x="192" y="232"><tspan font-weight="700">Government Schemes</tspan><tspan x="192" dy="14">(FAME/PM E-DRIVE)</tspan></text>
+                      <text x="190" y="18" text-anchor="middle">Varying formats,</text><text x="190" y="33" text-anchor="middle">definitions</text>
+                      <text x="282" y="117" text-anchor="end">Completeness,</text><text x="282" y="133" text-anchor="end">update frequency</text>
+                    </g>
+                  </svg>
+                  <p class="rm-panel-foot">Fragmented evidence &amp; isolated state planning</p>
+                </div>
+                <div class="rm-transition">
+                  <p>Transition:<br />common evidence pipeline</p>
+                  <svg viewBox="0 0 120 60" aria-hidden="true"><path class="rm-funnel" d="M4 8h44l26 16v12L48 52H4l18-22Z"/><path class="rm-arrow" d="M74 30h42m-8-6 8 6-8 6"/></svg>
+                </div>
+                <div class="rm-panel rm-panel-teal">
+                  <p class="rm-panel-head">Proposed solution:<br />common intelligence &amp; planning platform</p>
+                  <p class="rm-small">Independent State Workspaces</p>
+                  <svg class="rm-hub" viewBox="0 0 262 170" role="img" aria-label="One shared evidence store feeding independent state workspaces">
+                    <path class="rm-hub-line" d="M60 4v18h120V4M120 22v20M120 112v18M120 130H50v18M120 130v18M120 130h70v18"/>
+                    <g class="rm-hub-db"><ellipse cx="120" cy="52" rx="28" ry="9"/><path d="M92 52v46c0 5 12.5 9 28 9s28-4 28-9V52M92 67c0 5 12.5 9 28 9s28-4 28-9M92 82c0 5 12.5 9 28 9s28-4 28-9"/></g>
+                    <path class="rm-hub-brace" d="M158 46c6 0 6 6 6 14s0 10 6 12c-6 2-6 4-6 12s0 14-6 14"/>
+                    <text class="rm-hub-text" x="176" y="66">Preserving</text><text class="rm-hub-text" x="176" y="78">state autonomy</text>
+                    <g class="rm-hub-icon"><rect x="36" y="150" width="24" height="18" rx="2"/><path d="M40 156h16M40 161h10"/><rect x="108" y="150" width="24" height="18" rx="2"/><path d="M112 162l5-5 4 3 6-6"/><path class="rm-hub-ka" d="M186 148l-4 6 3 4-3 5 6 3 6-2 3-6-2-6Z"/></g>
+                  </svg>
+                  <p class="rm-panel-foot">Standardized evidence without centralizing planning authority.</p>
+                </div>
+              </div>
+            </section>
+
+            <section class="rm-block" aria-labelledby="rm-arch">
+              <h3 id="rm-arch">Proposed national platform architecture</h3>
+              <div class="rm-layers">
+                <div class="rm-layer rm-l5">
+                  <div class="rm-layer-tag"><svg aria-hidden="true"><use href="#rmi-layout"/></svg><span>Layer 5:<br />Platform environments</span></div>
+                  <div class="rm-layer-body"><b>Platform environments</b>
+                    <div class="rm-chips">
+                      <span class="rm-chip rm-chip-group"><small>Independent State Planning Workspaces</small><span class="rm-subchips"><span>Karnataka<i>Operational</i></span><span>Maharashtra<i>Proposed/Illustrative</i></span><span>Tamil Nadu<i>Proposed/Illustrative</i></span></span></span>
+                      <span class="rm-chip">National Intelligence &amp; Benchmarking</span><span class="rm-chip">Inter-Jurisdiction Coordination</span><span class="rm-chip">Institutional Data Integration</span>
+                    </div>
+                    <p class="rm-layer-note">National reads permitted/approved data only; zero authority to modify state plans.</p></div>
+                </div>
+                <div class="rm-layer rm-l4">
+                  <div class="rm-layer-tag"><svg aria-hidden="true"><use href="#rmi-gear"/></svg><span>Layer 4:<br />Shared platform services</span></div>
+                  <div class="rm-layer-body"><b>Shared platform services</b>
+                    <div class="rm-chips"><span class="rm-chip">Scenario Files</span><span class="rm-chip">Evidence Passports</span><span class="rm-chip">National Benchmarking</span><span class="rm-chip">Corridor Analysis</span><span class="rm-chip">Planning Receipts</span><span class="rm-chip">Agency Mapping</span></div></div>
+                </div>
+                <div class="rm-layer rm-l3">
+                  <div class="rm-layer-tag"><svg aria-hidden="true"><use href="#rmi-gear"/></svg><span>Layer 3:<br />One shared deterministic planning engine</span></div>
+                  <div class="rm-layer-body"><b>One shared deterministic planning engine</b>
+                    <div class="rm-chips"><span class="rm-chip">Supply Analysis</span><span class="rm-chip">Demand Estimation</span><span class="rm-chip">Forecasting Models</span><span class="rm-chip">Infrastructure Gaps</span><span class="rm-chip">Capacity Assessment</span><span class="rm-chip">Norms &amp; Site Selection</span><span class="rm-chip">Financial Planning</span></div></div>
+                </div>
+                <div class="rm-layer rm-l2">
+                  <div class="rm-layer-tag"><svg aria-hidden="true"><use href="#rmi-funnel"/></svg><span>Layer 2:<br />Common evidence pipeline</span></div>
+                  <div class="rm-layer-body"><b>Common evidence pipeline</b>
+                    <p class="rm-layer-line">Acquisition · Preservation · Validation · Standardization · Reconciliation · Geolocating · Licensing · Provenance</p></div>
+                </div>
+                <div class="rm-layer rm-l1">
+                  <div class="rm-layer-tag"><svg aria-hidden="true"><use href="#rmi-db"/></svg><span>Layer 1:<br />National &amp; state data sources</span></div>
+                  <div class="rm-layer-body rm-sources"><span>BEE</span><span>VAHAN</span><span>LGD</span><span>OSM</span><span>WorldPop</span><span>State GIS</span><span>Transport Depts</span><span>DISCOMs</span><span>Submissions</span></div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Row 2 -->
+          <div class="rm-row">
+            <section class="rm-block" aria-labelledby="rm-pipe">
+              <h3 id="rm-pipe">Nine-step national data pipeline</h3>
+              <ol class="rm-steps">
+                <li><b>1</b><svg aria-hidden="true"><use href="#rmi-search"/></svg><strong>Discover</strong><span>Source discovery</span></li>
+                <li><b>2</b><svg aria-hidden="true"><use href="#rmi-gear"/></svg><strong>Acquire</strong><span>APIs, submissions</span></li>
+                <li><b>3</b><svg aria-hidden="true"><use href="#rmi-db"/></svg><strong>Preserve</strong><span>Original hash &amp; metadata</span></li>
+                <li class="rm-teal"><b>4</b><svg aria-hidden="true"><use href="#rmi-check"/></svg><strong>Validate</strong><span>Error &amp; coordinate checks</span></li>
+                <li class="rm-teal"><b>5</b><svg aria-hidden="true"><use href="#rmi-sliders"/></svg><strong>Standardise</strong><span>Common concepts</span></li>
+                <li class="rm-teal"><b>6</b><svg aria-hidden="true"><use href="#rmi-merge"/></svg><strong>Reconcile</strong><span>Match conflict evidence</span></li>
+                <li class="rm-green"><b>7</b><svg aria-hidden="true"><use href="#rmi-pin"/></svg><strong>Geolocate</strong><span>Versioned boundaries, RTOs, utilities</span></li>
+                <li class="rm-green"><b>8</b><svg aria-hidden="true"><use href="#rmi-share"/></svg><strong>Release</strong><span>Traceable datasets</span></li>
+                <li class="rm-dark"><b>9</b><svg aria-hidden="true"><use href="#rmi-eye"/></svg><strong>Monitor</strong><span>Track source changes</span></li>
+              </ol>
+              <p class="rm-principle">Key Principle: <b>Standardise meaning · Preserve original evidence · Never hide uncertainty</b></p>
+              <div class="rm-passport-row">
+                <div class="rm-passport"><svg aria-hidden="true"><use href="#rmi-file"/></svg><p><b>Evidence passport:</b><br />Source | Timestamp | Definition | Geography | Evidence Grade: A–D | Limitations | License</p></div>
+                <ol class="rm-flow"><li>BEE Listing</li><li>Standardized Schema</li><li>Verified Coordinates</li><li>Evidence Passport</li><li>Ready for Planning</li></ol>
+              </div>
+            </section>
+
+            <section class="rm-block" aria-labelledby="rm-bench">
+              <h3 id="rm-bench">National intelligence &amp; benchmarking</h3>
+              <div class="rm-bench">
+                <div class="rm-tiers">
+                  <div class="rm-tier rm-t1"><span class="rm-tier-tag">Tier 1</span><p><b>Directly comparable</b>Same source, definition, date.<br />e.g., BEE listing snapshots.</p></div>
+                  <div class="rm-tier rm-t2"><span class="rm-tier-tag">Tier 2</span><p><b>Comparable with adjustments</b>Common methodology with explicit assumptions.<br />e.g., highway coverage under common spacing norms.</p></div>
+                  <div class="rm-tier rm-t3"><span class="rm-tier-tag">Tier 3</span><p><b>Not comparable yet</b>Insufficient evidence.<br />e.g., charger uptime, utilization, grid headroom.</p></div>
+                </div>
+                <div class="rm-bench-side">
+                  <div class="rm-highlights"><b>Key highlights:</b><ul><li>No misleading composite rankings</li><li>Compare within appropriate peer groups</li><li>Display evidence quality alongside indicators</li><li>States review data before benchmarking</li><li>Preserve uncertainty</li></ul></div>
+                  <b class="rm-release-head">Release Steps:</b>
+                  <ol class="rm-release"><li>National Data Intelligence (Tier 1)</li><li>Tier 2 Benchmarking after Institutional Review</li></ol>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Row 3 -->
+          <div class="rm-row">
+            <section class="rm-block" aria-labelledby="rm-caps">
+              <h3 id="rm-caps">Distinctive national capabilities</h3>
+              <div class="rm-caps">
+                <div class="rm-cap-col"><p class="rm-cap-head">Tier A: Public / national intelligence</p>
+                  <div class="rm-cap"><svg aria-hidden="true"><use href="#rmi-search"/></svg><p><b>F1. Border Seam Finder</b>Identifies cross-border corridor infrastructure gaps</p></div>
+                  <div class="rm-cap"><svg aria-hidden="true"><use href="#rmi-chart"/></svg><p><b>F4. Evidence-Honest State Benchmark</b>Peer-group comparisons with evidence quality</p></div>
+                  <div class="rm-cap"><svg aria-hidden="true"><use href="#rmi-file"/></svg><p><b>F8. Planning &amp; Benchmark Receipts</b>Reproducible, auditable planning records</p></div>
+                </div>
+                <div class="rm-cap-col"><p class="rm-cap-head">Tier B: Participating state institutions</p>
+                  <div class="rm-cap"><svg aria-hidden="true"><use href="#rmi-sliders"/></svg><p><b>F2. Corridor Coordination Record</b>Shared gaps, proposed interventions, responses</p></div>
+                  <div class="rm-cap"><svg aria-hidden="true"><use href="#rmi-merge"/></svg><p><b>F3. Plan Exchange &amp; Assumption Diff</b>Compare state plans and key assumptions</p></div>
+                  <div class="rm-cap"><svg aria-hidden="true"><use href="#rmi-map"/></svg><p><b>F7. Agency Routing Map</b>Identifies relevant authorities and DISCOMs</p></div>
+                </div>
+                <div class="rm-cap-col"><p class="rm-cap-head">Tier C: Restricted ministry-level tools</p>
+                  <div class="rm-cap"><svg aria-hidden="true"><use href="#rmi-funnel"/></svg><p><b>F5. National Policy Wind Tunnel</b>Simulating policy &amp; norm impacts across states</p></div>
+                  <div class="rm-cap"><svg aria-hidden="true"><use href="#rmi-rupee"/></svg><p><b>F6. National Investment Prioritisation</b>Budget allocation approaches</p></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="rm-block" aria-labelledby="rm-coord">
+              <h3 id="rm-coord">Inter-state coordination explained</h3>
+              <div class="rm-coord">
+                <svg class="rm-states" viewBox="0 0 270 190" role="img" aria-label="Illustration: State A and a neighbouring State B, with an infrastructure gap on a corridor where it crosses the state border">
+                  <text class="rm-st-t" x="6" y="12"><tspan font-weight="700">State A</tspan><tspan x="6" dy="12">(Karnataka)</tspan></text>
+                  <text class="rm-st-t" x="88" y="14" font-weight="700">State Border</text>
+                  <text class="rm-st-t" x="186" y="12"><tspan font-weight="700">State B</tspan><tspan x="186" dy="12">(Neighboring State,</tspan><tspan x="186" dy="12">illustrative)</tspan></text>
+                  <path class="rm-st-a" d="M30 44l22-8 14 10 18-4 10 16-6 14 12 12-4 18 8 14-10 16-18 6-14 14-20-6-6-18-14-8 4-20-10-14 8-18Z"/>
+                  <path class="rm-st-b" d="M128 74l20-14 26 2 20-10 22 12 6 18-12 14 4 16-20 10-26-4-22 8-16-12Z"/>
+                  <path class="rm-st-border" d="M118 22v168"/>
+                  <g class="rm-st-road"><path d="M40 70l22 14 18-10 16 24 22 0M50 120l26 8 18-14M62 84l-6 30M80 74l4 40"/><path d="M150 84l20 6 18-8 18 10M170 90l-4 24"/></g>
+                  <path class="rm-st-gap" d="M96 98h22l22-8 10-6"/>
+                  <circle class="rm-st-dot" cx="118" cy="98" r="5"/>
+                  <g class="rm-st-nodes"><circle cx="40" cy="70" r="2.5"/><circle cx="62" cy="84" r="2.5"/><circle cx="80" cy="74" r="2.5"/><circle cx="96" cy="98" r="2.5"/><circle cx="50" cy="120" r="2.5"/><circle cx="94" cy="114" r="2.5"/><circle cx="150" cy="84" r="2.5"/><circle cx="188" cy="82" r="2.5"/><circle cx="166" cy="114" r="2.5"/></g>
+                  <text class="rm-st-t" x="222" y="104" font-weight="700">State B</text><text class="rm-st-t" x="222" y="116">Network</text>
+                  <text class="rm-st-t" x="4" y="150" font-weight="700">State A</text><text class="rm-st-t" x="4" y="162">Network</text>
+                  <path class="rm-st-lead" d="M126 104l20 26"/>
+                  <text class="rm-st-t" x="148" y="140" font-weight="700">Infrastructure Gap</text><text class="rm-st-t" x="148" y="152">Identified at</text><text class="rm-st-t" x="148" y="164">Border Town /</text><text class="rm-st-t" x="148" y="176">Corridor Seam</text>
+                </svg>
+                <div class="rm-coord-flow">
+                  <div class="rm-cbox">Border Seam Finder detects gap</div>
+                  <span class="rm-carrow" aria-hidden="true">→</span>
+                  <div class="rm-cbox rm-cbox-main"><small>Platform generates</small><b>Corridor coordination record</b><small>Non-binding proposal of interventions &amp; agency responsibilities</small></div>
+                  <span class="rm-carrow" aria-hidden="true">→</span>
+                  <div class="rm-cnote">Authorities notified</div>
+                  <div class="rm-couts">
+                    <div class="rm-cbox"><b>National highways:</b>Coordination with MoRTH, NHAI, OMCs, DISCOMs</div>
+                    <div class="rm-cbox"><b>State highways &amp; border towns:</b>State nodal agencies, local authorities, DISCOMs</div>
+                  </div>
+                </div>
+              </div>
+              <p class="rm-coord-banner"><b>States coordinate. States retain control.</b><br />(Non-binding coordination, states retain full statutory planning and investment control).</p>
+            </section>
+          </div>
+
+          <!-- Row 4 -->
+          <section class="rm-block rm-wide" aria-labelledby="rm-stages">
+            <h3 id="rm-stages">The five-stage national scalability roadmap</h3>
+            <div class="rm-stages">
+              <article class="rm-stage rm-s1">
+                <header><svg aria-hidden="true"><use href="#rmi-ka"/></svg><div><b>Stage 1: Strengthen the Karnataka foundation</b><small>Ownership: Core Team</small></div></header>
+                <div class="rm-stage-body">
+                  <p><b>Objective:</b>Portable, institution-ready instance of the shared platform.</p>
+                  <div class="rm-stage-del"><div><b>Main Deliverables:</b><ul><li>Karnataka state profile</li><li>Source register</li><li>Scenario export/import</li><li>Evidence passports</li><li>Extension points</li><li>Security classification</li></ul></div><ul class="rm-stage-plain"><li>Core team effort</li><li>Karnataka source access</li></ul></div>
+                  <p class="rm-exit"><b>Exit Condition:</b>Karnataka settings isolated from engine; reproducible via regression tests; source permissions documented.</p>
+                </div>
+              </article>
+              <article class="rm-stage rm-s2">
+                <header><svg aria-hidden="true"><use href="#rmi-network"/></svg><div><b>Stage 2: National intelligence &amp; anchor partnership</b><small>Ownership: Team + Institutional engagement</small></div></header>
+                <div class="rm-stage-body">
+                  <p><b>Objective:</b>Build national intelligence from permitted national data &amp; secure first institutional anchor.</p>
+                  <div class="rm-stage-del"><div><b>Main Deliverables:</b><ul><li>National pipeline</li><li>Geography spine</li><li>Tier 1 indicators</li><li>Read-only Border Seam Finder</li><li>Licence-aware data release</li><li>Methodology review</li></ul></div><p class="rm-dep"><b>Dependency:</b>Anchor institutional formal agreement<br />Anchor engagement</p></div>
+                  <p class="rm-exit"><b>Exit Condition:</b>Reproducible national release; validation limits disclosed; formal anchor agreement secured.</p>
+                </div>
+              </article>
+              <article class="rm-stage rm-s3">
+                <header><svg aria-hidden="true"><use href="#rmi-building"/></svg><div><b>Stage 3: Formalise Karnataka &amp; onboard neighbouring state</b><small>Ownership: Participating State Institutions</small></div></header>
+                <div class="rm-stage-body">
+                  <p><b>Objective:</b>Establish first formal state deployment &amp; prove multi-state operation.</p>
+                  <div class="rm-stage-del"><div><b>Main Deliverables:</b><ul><li>Karnataka nodal agency engagement</li><li>Governance &amp; data-sharing</li><li>State data stewards</li><li>Secure hosting</li><li>Second state profile (illustrative)</li><li>Plan exchange</li></ul></div><p class="rm-dep"><b>Dependency:</b>Participating state agreements &amp; data governance</p></div>
+                  <p class="rm-exit"><b>Exit Condition:</b>Two participating states signed, security review passed, both operating on shared engine.</p>
+                </div>
+              </article>
+              <article class="rm-stage rm-s4">
+                <header><svg aria-hidden="true"><use href="#rmi-merge"/></svg><div><b>Stage 4: Cross-jurisdiction coordination</b><small>Ownership: Multiple Participating Institutions</small></div></header>
+                <div class="rm-stage-body">
+                  <p><b>Objective:</b>Coordinate actual infrastructure needs across administrative boundaries.</p>
+                  <div class="rm-stage-del"><div><b>Main Deliverables:</b><ul><li>Corridor Coordination Records</li><li>Agency responsibility maps</li><li>Cross-border gap analysis</li><li>Versioned plans</li><li>Response tracking</li></ul></div><p class="rm-dep"><b>Dependency:</b>Inter-state and national highway agency coordination</p></div>
+                  <p class="rm-exit"><b>Exit Condition:</b>At least one coordination record accepted by relevant authorities (including national central road agency if NH).</p>
+                </div>
+              </article>
+              <article class="rm-stage rm-s5">
+                <header><svg aria-hidden="true"><use href="#rmi-chart"/></svg><div><b>Stage 5: Institutional integration &amp; national adoption</b><small>Ownership: National Host &amp; Funded Operating Team</small></div></header>
+                <div class="rm-stage-body">
+                  <p><b>Objective:</b>Integrate platform capabilities into existing national infrastructure systems.</p>
+                  <div class="rm-stage-del"><div><b>Main Deliverables:</b><ul><li>GatiShakti-compatible exchange (where approved)</li><li>PM E-DRIVE / EV Yatra data support</li><li>National benchmarking</li><li>Restricted policy/investment tools</li><li>Approved partner data intake</li></ul></div><p class="rm-dep"><b>Dependency:</b>National institutional host adoption &amp; long-term operational funding</p></div>
+                  <p class="rm-exit"><b>Exit Condition:</b>Formal host institution, funded operational model, approved integrations in place.</p>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- Row 5 -->
+          <div class="rm-row">
+            <div class="rm-block">
+              <section aria-labelledby="rm-partners">
+                <h3 id="rm-partners">Institutional partnership pathway</h3>
+                <ol class="rm-path"><li><b>Karnataka EV Nodal Agency / DISCOM</b>First state-level</li><li><b>ICAT / MHI</b>Technical validation &amp; pathway</li><li><b>BEE</b>National data &amp; charging integration</li><li><b>NITI Aayog</b>Benchmarking alignment</li><li><b>MoRTH / NHAI</b>National highway coordination</li><li><b>PM GatiShakti / Host</b>Potential geospatial integration</li></ol>
+                <p class="rm-caption">Prospective Relationships — Secured Progressively via Use-Case Validation</p>
+              </section>
+              <section aria-labelledby="rm-gov" class="rm-gov-wrap">
+                <h3 id="rm-gov">Governance &amp; trust</h3>
+                <div class="rm-gov"><p><b>Central platform team</b>Maintains engine, pipeline, software releases</p><p><b>State data stewards</b>Maintain state profiles, review local data</p><p><b>Institutional owners</b>Control approvals, data permissions, decisions</p><p><b>National host</b>Oversight, inter-agency coordination, funding</p></div>
+                <p class="rm-gov-line">Data Licensing &amp; Permissions · Tiered Data Access · Audit Trails · Validation Before Sanction · Planning Support, Not Statutory Approval</p>
+              </section>
+            </div>
+
+            <section class="rm-block" aria-labelledby="rm-today">
+              <h3 id="rm-today">What exists today vs the future vision</h3>
+              <table class="rm-today">
+                <thead><tr><th scope="col">Existing Karnataka foundation</th><th scope="col">Proposed national capabilities</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="rm-pill rm-pill-w">Working</span>Deterministic planning engine</td><td><span class="rm-pill rm-pill-p">Proposed</span>Multi-state workspaces</td></tr>
+                  <tr><td><span class="rm-pill rm-pill-w">Working</span>Browser/Python parity</td><td><span class="rm-pill rm-pill-p">Proposed</span>National evidence pipeline</td></tr>
+                  <tr><td><span class="rm-pill rm-pill-w">Working</span>Evidence-graded supply analysis</td><td><span class="rm-pill rm-pill-f">Future development</span>National benchmarking</td></tr>
+                  <tr><td><span class="rm-pill rm-pill-w">Working</span>Demand &amp; gap analysis</td><td><span class="rm-pill rm-pill-p">Proposed</span>Cross-border corridor intelligence</td></tr>
+                  <tr><td><span class="rm-pill rm-pill-w">Working</span>Siting &amp; scenario comparison</td><td><span class="rm-pill rm-pill-p">Proposed</span>Corridor coordination records</td></tr>
+                  <tr><td><span class="rm-pill rm-pill-w">Working</span>Reproducible calculations</td><td><span class="rm-pill rm-pill-i">Needs institutional partner</span>Institutional data integrations</td></tr>
+                  <tr><td><span class="rm-pill rm-pill-w">Working, limited</span>Limited national BEE/VAHAN data layer</td><td><span class="rm-pill rm-pill-i">Needs institutional partner</span>National policy &amp; investment tools</td></tr>
+                </tbody>
+              </table>
+              <p class="rm-caption">Current planner has documented validation limitations; not approved for directing public expenditure.</p>
+            </section>
+          </div>
+        </div>
+
+        <footer class="rm-foot">
+          <h2>From Karnataka to India</h2>
+          <p class="rm-foot-lead">One Shared Intelligence Foundation. Independent State Planning. Connected National Infrastructure.</p>
+          <p>Starting with a working state-level foundation, EV Infra Map India aims to help institutions understand infrastructure needs, plan investments using credible evidence, and coordinate development across India’s diverse geographical and administrative boundaries.</p>
+        </footer>
+      </section>
+
+      <!-- Closing landing bands (design system p.21 items 7-9): scale-up tiles, call to action on imagery, FAQ -->
+      <section class="ds-band ds-scale" id="scale-up" aria-labelledby="scale-title">
+        <div class="ds-band-inner">
+          <div class="ds-band-copy"><span class="ds-kicker">Scale-up</span><h2 id="scale-title">One state today. Every state next.</h2>
+            <p>A tile lights up when a state's data pass the same checks as Karnataka's. One square per state, so no boundary is drawn. Only Karnataka is in the platform; no other state's data have been prepared.</p>
+            <p class="ds-scale-key"><span><i class="is-live"></i>Live</span><span><i></i>Not started</span></p></div>
+          <div class="ds-tilemap" data-ds-tilemap role="img" aria-label="Tile cartogram of Indian states: Karnataka live, all other states not started"></div>
+        </div>
+      </section>
+
+      <section class="ds-cta on-dark" id="plan-cta" aria-labelledby="cta-title">
+        <svg class="ds-lineart" viewBox="0 0 640 140" aria-hidden="true" focusable="false">
+          <path pathLength="1" d="M0 128H640"/>
+          <path pathLength="1" d="M60 128V70h40v58M68 70V58h24v12M80 84v18M73 92h14"/>
+          <path pathLength="1" d="M300 40h30v88h-30zM340 70h40v58h-40zM390 20h24v108h-24zM424 58h36v70h-36zM470 84h50v44h-50z" class="ds-lineart-faint"/>
+          <path pathLength="1" d="M150 128c0-14 6-24 22-26l22-16h54l26 16c14 2 20 12 20 26M180 128a12 12 0 1 0 24 0M252 128a12 12 0 1 0 24 0M100 98c20 0 30 8 50 10"/>
+          <path pathLength="1" class="ds-lineart-copper" d="M540 128a10 10 0 1 0 20 0M600 128a10 10 0 1 0 20 0M556 118h50l-8-22h-20M578 96l-8 22M598 96h10"/>
+        </svg>
+        <div class="ds-band-inner">
+          <h2 id="cta-title">Ready to plan Karnataka?</h2>
+          <p>Open the workspace, set a budget or a number of sites, and export the plan with every number sourced.</p>
+          <a class="button ds-btn-copper-outline" href="#scenario-workspace">Open the planning workspace</a>
+        </div>
+      </section>
+
+      <section class="ds-band ds-faq" id="faq" aria-labelledby="faq-title">
+        <div class="ds-band-inner ds-faq-inner">
+          <div class="ds-band-copy"><span class="ds-kicker">Questions</span><h2 id="faq-title">What officers and judges ask</h2></div>
+          <div class="ds-faq-list">
+            <details name="ds-faq"><summary>Where does the data come from?</summary><p>VAHAN registrations, the BEE, OCM and OSM charger lists, WorldPop population, OSM roads and premises, and official PM E-DRIVE, KERC, ESCOM and KPTCL documents. Every dataset, with its coverage and limits, is in 04 Evidence &amp; data.</p></details>
+            <details name="ds-faq"><summary>Why not just count chargers?</summary><p>Because a listed charger is not always a working one. No source held records operating status, so the platform keeps listed, car-capable and working apart and shows what is unknown.</p></details>
+            <details name="ds-faq"><summary>Are the selected sites approved?</summary><p>No. They are candidate premises chosen by the model. Field checks, owner consent and grid connection come before any sanction, and the ₹50 crore reference plan is not available money.</p></details>
+            <details name="ds-faq"><summary>How sure are the forecasts?</summary><p>The registration forecast is validated to 12 months; later years are scenarios (Low, Central, High under Phase 2, Forecast Level). Charging capacity is modelled and unvalidated, because no session or queue data exist.</p></details>
+            <details name="ds-faq"><summary>Can I give feedback?</summary><p>Yes. Save or export a plan from the workspace and send it with your notes to the team; every number in the export names its source.</p></details>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
