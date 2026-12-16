@@ -91,6 +91,7 @@
 .sw-menu-group { margin: 0; padding: 8px 0 6px; border: 0; border-top: 1px solid var(--line); display: grid; gap: 8px; min-width: 0; }
 .sw-menu-group:first-of-type { border-top: 0; }
 .sw-layers .sw-menu-group { gap: 0; padding: 6px 0 4px; }
+.sw-layer-actions { display: flex; flex-wrap: wrap; gap: 6px; } /* ⚙ Hide all / Reset layers, side by side */
 .sw-menu-group > legend { float: left; width: 100%; padding: 0 0 3px; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .sw-menu-field { display: grid; gap: 3px; font-size: 11px; font-weight: 700; color: var(--copy); }
 .sw-menu-field select { width: 100%; min-width: 0; font-size: 12px; }

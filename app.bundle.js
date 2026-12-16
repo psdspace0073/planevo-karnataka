@@ -6033,6 +6033,7 @@ async function initScenarioWorkspace(root) {
     selection: null, focus: null, out: null, cmpOut: null, last: null, tableAll: false, tab: "sites", mode: "analyst", reasons: {}, assistantLog: [], cmpViews: [],
     econ: { ...ECON_DEFAULT }, siteQ: { q: "", role: "", cat: "", risk: "", unit: "", sort: "rank" }, unitQ: { q: "", state: "", flagged: false }, cmpUnits: [], panel: null, legendPinned: false, fpOpen: ["overview"],
   };
+  const MAP_DEFAULT = { metric: state.metric, layers: { ...state.layers } }; // before saved settings: what the map menus' reset buttons go back to
   if (saved) {
     const mig = migrateParams(saved.params || {}); migrated.push(...mig.notes);
     for (const [k, v] of Object.entries(mig.params)) if (k in PD) state.params[k] = v;
@@ -6133,8 +6134,14 @@ async function initScenarioWorkspace(root) {
   // top-right map menus (normal and expanded map): ⋯ = view, colour, focus and the recommended view; ⚙ = layers. One open at a time.
   const menuField = (label, ctl) => el("label", { class: "sw-menu-field" }, el("span", {}, label), ctl);
   const viewMenu = el("div", { class: "sw-menu-panel", id: "sw-map-view-menu", role: "dialog", "aria-label": "Map view options", hidden: true },
-    el("b", { class: "sw-menu-title" }, "Map view"), el("div", { class: "sw-menu-group" }, menuField("View", viewSel), menuField("Colour units by", metricSel), menuField("Focus", focusSel)), el("div", { class: "sw-menu-group" }, recommend));
-  const layerMenu = el("div", { class: "sw-menu-panel", id: "sw-map-layer-menu", role: "dialog", "aria-label": "Map layers", hidden: true }, el("b", { class: "sw-menu-title" }, "Map layers"), layerBox);
+    el("b", { class: "sw-menu-title" }, "Map view"), el("div", { class: "sw-menu-group" }, menuField("View", viewSel), menuField("Colour units by", metricSel), menuField("Focus", focusSel)), el("div", { class: "sw-menu-group" }, recommend,
+      el("button", { type: "button", class: "sw-btn sw-btn-small", "data-action": "map-reset-view", onclick: () => { state.metric = MAP_DEFAULT.metric; setLayers(MAP_DEFAULT.layers); state.selection = null; focusSel.value = ""; map.fitAll(); } }, "Reset map view")));
+  // ⚙ quick actions: every layer off, or back to the default layers (plan sites and changes). Either makes the view Custom.
+  function setLayers(on) { for (const k of Object.keys(state.layers)) state.layers[k] = !!on[k]; state.view = "custom"; syncMapControls(); persist(); drawMap(); }
+  const layerMenu = el("div", { class: "sw-menu-panel", id: "sw-map-layer-menu", role: "dialog", "aria-label": "Map layers", hidden: true }, el("b", { class: "sw-menu-title" }, "Map layers"),
+    el("div", { class: "sw-menu-group sw-layer-actions" },
+      el("button", { type: "button", class: "sw-btn sw-btn-small", "data-action": "layers-hide-all", onclick: () => setLayers({}) }, "Hide all layers"),
+      el("button", { type: "button", class: "sw-btn sw-btn-small", "data-action": "layers-reset", onclick: () => setLayers(MAP_DEFAULT.layers) }, "Reset layers")), layerBox);
   const menuBtn = (icon, label, panel) => el("button", { type: "button", class: "sw-menu-btn", "aria-label": label, title: label, "aria-haspopup": "dialog", "aria-expanded": "false", "aria-controls": panel.id, onclick: (e) => { e.stopPropagation(); openMenu(panel.hidden ? panel : null); } }, icon);
   const viewBtn = menuBtn("⋯", "Map view options", viewMenu), layerBtn = menuBtn("⚙", "Map layers", layerMenu);
   function openMenu(panel) {
