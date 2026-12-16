@@ -1,0 +1,5 @@
+{
+  "buildCommand": "",
+  "outputDirectory": ".",
+  "functions": { "api/assistant.py": { "maxDuration": 300, "excludeFiles": "{voltplan-data.js,app.bundle.js,public/**,src/**}" } }
+}
