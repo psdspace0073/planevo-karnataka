@@ -122,10 +122,13 @@ function dataSections(entries) {
     const ul = element("ul", "data-files");
     files.forEach((f) => { const li = element("li"), a = link(f.url, f.name); a.title = `SHA-256 ${f.sha256}`; li.append(a, element("small", "", ` ${mb(f.bytes)}`)); ul.append(li); });
     frag.append(ul, element("p", "gap-source-note", "Free from the project's GitHub release. Hover a file for its SHA-256 and keep the attribution its licence asks for."));
+    if (entries.some((s) => s.files.length && !s.terms_confirmed)) {
+      frag.append(element("p", "gap-source-note data-terms-note", "Reuse terms not stated or not confirmed by the publisher. Provided as-is for research and reference; all rights stay with the publisher. Check the publisher's terms before reuse; a file is removed on the rights holder's request."));
+    }
   }
   entries.filter((s) => !s.files.length).forEach((s) => {
     const p = element("p", "gap-source-note");
-    p.append(`${s.id} is not copied here: its licence does not clearly allow redistribution. `,
+    p.append(`${s.id} is not copied here. ${s.note || ""} `,
       /^https?:\/\//.test(s.source_url) ? link(s.source_url, "Get it from the publisher") : "It is derived in this project; rebuild it from its inputs (see configs/source_register.csv)", ".");
     frag.append(p);
   });

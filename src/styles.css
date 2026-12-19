@@ -285,6 +285,7 @@ h1 em, h2 em { color: var(--sun); font-style: normal; }
 .data-files { margin: 0; padding-left: 1.1em; font-size: 12px; }
 .data-files li { overflow-wrap: anywhere; }
 .data-files small { color: var(--color-slate-600); }
+.data-terms-note { color: var(--color-warning-700); }
 .data-preview { max-height: 260px; overflow: auto; }
 .data-preview td, .data-preview th { white-space: nowrap; font-size: 11px; }
 .data-preview-lines { max-height: 200px; overflow: auto; padding: 8px; background: var(--color-cloud); font-size: 11px; }
