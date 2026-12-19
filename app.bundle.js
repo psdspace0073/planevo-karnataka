@@ -83,46 +83,68 @@ async function renderPhase1Register(content) {
   } catch (e) { /* register is optional; the catalogue stands alone */ }
 }
 
-// Download the data: open-licence files on the project's GitHub release (scripts/publish_data.py writes the index);
-// every other source links to its publisher, because its licence does not clearly allow redistribution.
+// Downloads and previews inside each card: open-licence files sit on the project's GitHub release (scripts/publish_data.py
+// writes the index, with the first rows of each file); a source whose licence does not clearly allow redistribution links to its publisher.
 const DOWNLOADS_URL = "/outputs/web/data_downloads.json";
 const mb = (b) => (b >= 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1e3))} KB`);
 function link(href, text) { const a = element("a", "", text); a.href = href; a.target = "_blank"; a.rel = "noopener"; return a; }
-async function renderDownloads(content) {
-  try {
-    const r = await dbFetch(DOWNLOADS_URL);
-    if (!r.ok) return;
-    const idx = await r.json(), open = idx.sources.filter((s) => s.files.length), other = idx.sources.filter((s) => !s.files.length);
-    const box = element("details", "evidence-source data-downloads");
-    box.open = true;
-    const sum = element("summary", "evidence-summary"), id = element("span", "evidence-identity");
-    id.append(element("b", "", "Download the data"), element("small", "", `Open-licence files, free on GitHub · release ${idx.release.tag}`));
-    sum.append(id, element("span", "evidence-count", `${idx.files} files · ${mb(idx.bytes)}`), element("span", "evidence-status status-available", "download"));
-    box.append(sum);
-    const table = (rows, cols, cell) => {
-      const wrap = element("div", "gap-table-wrap"), t = element("table", "gap-table"), head = element("tr"), body = element("tbody"), thead = element("thead");
-      cols.forEach((h) => { const th = element("th", "", h); th.scope = "col"; head.append(th); });
-      thead.append(head);
-      rows.forEach((s) => { const tr = element("tr"); cell(s).forEach((v) => { const td = element("td"); td.append(v); tr.append(td); }); body.append(tr); });
-      t.append(thead, body); wrap.append(t); return wrap;
-    };
-    const name = (s) => { const f = document.createDocumentFragment(); f.append(element("b", "", s.id), ` ${s.name}`); return f; };
-    box.append(table(open, ["Source", "Licence", "Files"], (s) => {
-      const ul = element("ul", "data-files");
-      s.files.forEach((f) => { const li = element("li"), a = link(f.url, f.name); a.title = `SHA-256 ${f.sha256}`; li.append(a, ` ${mb(f.bytes)}`); ul.append(li); });
-      return [name(s), s.licence, ul];
-    }));
-    const rest = element("details", "data-other");
-    rest.append(element("summary", "", `${other.length} other sources: get them from the publisher`));
-    rest.append(table(other, ["Source", "Licence or terms", "Where to get it"], (s) => [name(s), s.licence || "Not recorded",
-      /^https?:\/\//.test(s.source_url) ? link(s.source_url, "Publisher's page") : element("span", "", s.source_url || "Not recorded")]));
-    box.append(rest);
-    const note = element("p", "gap-source-note");
-    note.append("Hover a file for its SHA-256. Keep the attribution each licence asks for: OpenStreetMap under ODbL (copies stay ODbL), India Data Portal under ODC-BY, WorldPop under CC BY 4.0. ",
-      link(idx.release.url, "All files on GitHub"), ".");
-    box.append(note);
-    content.prepend(box);
-  } catch (e) { /* the download index is optional; the catalogue stands alone */ }
+// "S02/S10/S11" and "S29–S35" -> the register IDs a catalogue card covers
+function idsOf(sourceId) {
+  return String(sourceId).split("/").flatMap((part) => {
+    const m = part.trim().match(/^S(\d+)\D+S(\d+)$/);
+    if (!m) return [part.trim()];
+    return Array.from({ length: +m[2] - +m[1] + 1 }, (_, i) => `S${String(+m[1] + i).padStart(2, "0")}`);
+  });
+}
+const REGISTER_STATUS = { acquired: "available", derived: "available", verified_and_acquired: "available", acquired_provenance_incomplete: "partial", verified_but_not_acquired: "pending", inaccessible: "unavailable" };
+// a card for a register source the curated catalogue does not describe
+function cardFromRegister(s) {
+  return { source_id: s.id, source_name: s.name, source_type: s.publisher, filenames: s.files.map((f) => f.name), geographic_coverage: s.geography,
+    time_coverage: s.period, retrieval_date: (s.retrieved_at || "").slice(0, 10), licence_or_reuse: s.licence, record_count: null, record_unit: "",
+    availability_status: REGISTER_STATUS[s.status] || "available", limitations: s.limitations ? [s.limitations] : [],
+    count_text: s.files.length ? `${s.files.length} file${s.files.length === 1 ? "" : "s"} to download · ${mb(s.files.reduce((t, f) => t + f.bytes, 0))}` : "Get it from the publisher" };
+}
+function previewTable(p) {
+  if (p.lines) { const pre = element("pre", "data-preview-lines"); pre.textContent = p.lines.join("\n"); return pre; }
+  const wrap = element("div", "gap-table-wrap data-preview"), t = element("table", "gap-table"), thead = element("thead"), head = element("tr"), body = element("tbody");
+  p.columns.forEach((c) => { const th = element("th", "", c); th.scope = "col"; head.append(th); });
+  thead.append(head);
+  p.rows.forEach((r) => { const tr = element("tr"); r.forEach((v) => tr.append(element("td", "", v))); body.append(tr); });
+  t.append(thead, body); wrap.append(t); return wrap;
+}
+// Download and Preview sections of one card (built when the card is first opened)
+function dataSections(entries) {
+  const frag = document.createDocumentFragment();
+  if (!entries.length) return frag;
+  frag.append(element("h4", "", "Download"));
+  const files = entries.flatMap((s) => s.files);
+  if (files.length) {
+    const ul = element("ul", "data-files");
+    files.forEach((f) => { const li = element("li"), a = link(f.url, f.name); a.title = `SHA-256 ${f.sha256}`; li.append(a, element("small", "", ` ${mb(f.bytes)}`)); ul.append(li); });
+    frag.append(ul, element("p", "gap-source-note", "Free from the project's GitHub release. Hover a file for its SHA-256 and keep the attribution its licence asks for."));
+  }
+  entries.filter((s) => !s.files.length).forEach((s) => {
+    const p = element("p", "gap-source-note");
+    p.append(`${s.id} is not copied here: its licence does not clearly allow redistribution. `,
+      /^https?:\/\//.test(s.source_url) ? link(s.source_url, "Get it from the publisher") : "It is derived in this project; rebuild it from its inputs (see configs/source_register.csv)", ".");
+    frag.append(p);
+  });
+  const previews = files.filter((f) => f.preview);
+  if (previews.length) {
+    frag.append(element("h4", "", "Preview"));
+    const holder = element("div");
+    const show = (f) => holder.replaceChildren(element("p", "gap-source-note", `First rows of ${f.name}`), previewTable(f.preview));
+    if (previews.length > 1) {
+      const pick = element("select", "data-preview-pick");
+      pick.setAttribute("aria-label", "File to preview");
+      previews.forEach((f, i) => { const o = element("option", "", f.name); o.value = i; pick.append(o); });
+      pick.addEventListener("change", () => show(previews[+pick.value]));
+      frag.append(pick);
+    }
+    show(previews[0]);
+    frag.append(holder);
+  }
+  return frag;
 }
 
 function element(tag, className, text) {
@@ -133,11 +155,12 @@ function element(tag, className, text) {
 }
 
 function displayCount(source) {
+  if (source.count_text) return source.count_text;
   if (source.record_count === null) return "Not available";
   return `${Number(source.record_count).toLocaleString()} ${source.record_unit}`;
 }
 
-function renderSource(source) {
+function renderSource(source, entries = []) {
   const card = element("details", "evidence-source");
   const summary = element("summary", "evidence-summary");
   const identity = element("span", "evidence-identity");
@@ -166,6 +189,7 @@ function renderSource(source) {
   source.limitations.forEach((limitation) => limits.append(element("li", "", limitation)));
   body.append(limitsTitle, limits);
   card.append(body);
+  card.addEventListener("toggle", () => { if (card.open && !card.dataset.filled) { card.dataset.filled = "1"; body.append(dataSections(entries)); } });
   return card;
 }
 
@@ -181,7 +205,12 @@ async function initEvidenceModule(root) {
     const response = await dbFetch(CATALOGUE_URL);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const catalogue = await response.json();
-    const sources = catalogue.sources;
+    let index = { sources: [] };
+    try { const d = await dbFetch(DOWNLOADS_URL); if (d.ok) index = await d.json(); } catch (e) { /* downloads are optional */ }
+    const byId = new Map(index.sources.map((s) => [s.id, s]));
+    const covered = new Set(catalogue.sources.flatMap((s) => idsOf(s.source_id)));
+    const sources = [...catalogue.sources, ...index.sources.filter((s) => !covered.has(s.id)).map(cardFromRegister)];
+    const entriesOf = (source) => idsOf(source.source_id).map((id) => byId.get(id)).filter(Boolean);
     content.hidden = false;
     root.querySelector("[data-evidence-loading]").hidden = true;
 
@@ -192,11 +221,11 @@ async function initEvidenceModule(root) {
         const text = [source.source_id, source.source_name, source.geographic_coverage, source.time_coverage, ...source.filenames].join(" ").toLowerCase();
         return (!query || text.includes(query)) && (wantedStatus === "all" || source.availability_status === wantedStatus);
       });
-      list.replaceChildren(...filtered.map(renderSource));
+      list.replaceChildren(...filtered.map((source) => renderSource(source, entriesOf(source))));
       resultCount.textContent = `${filtered.length} of ${sources.length} sources`;
     };
 
-    renderPhase1Register(content).then(() => renderDownloads(content)); // downloads end up first
+    renderPhase1Register(content);
     search.addEventListener("input", render);
     statusFilter.addEventListener("change", render);
     render();
