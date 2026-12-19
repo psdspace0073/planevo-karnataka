@@ -3171,28 +3171,16 @@ __m["src/modules/basemap.js"] = (() => {
 // canvas (colour audit, snapshots) never meet cross-origin images. Web Mercator tiles are placed by projecting each
 // tile's corner lat/lon through the caller's projection (the engine's equirectangular km plane): the projection is
 // separable in lat and lon, so each tile maps exactly onto an axis-aligned rectangle at its corners.
-// Falls back to "unavailable" (the caller draws its built-in base) on file:// without a key, on refusal, or offline.
+// Falls back to "unavailable" (the caller draws its built-in base) with no provider, on refusal, or offline.
 
-const PROVIDERS = {
-  stadia_smooth: {
-    label: "Stadia Maps · Alidade Smooth",
-    url: "https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}.png",
-    maxZoom: 20,
-    credit: [["Stadia Maps", "https://stadiamaps.com/"], ["OpenMapTiles", "https://openmaptiles.org/"], ["OpenStreetMap", "https://www.openstreetmap.org/copyright"]],
-    key: () => (globalThis.EVINFRA_BASEMAP_CONFIG && globalThis.EVINFRA_BASEMAP_CONFIG.stadiaApiKey) || "",
-    keyParam: "api_key",
-    tileSize: 256, // Stadia answers a refused request with a 512 x 512 "Invalid Authentication" PNG: any other size = refused
-    short: "Plain", hint: "Quiet background for the planning layers (default)",
-  },
-};
-// More detailed Stadia styles (same key, credits and tile size): OSM Bright draws shops, fuel, food, hotels and other amenities
-// with icons and labels at street zoom; Outdoors adds terrain and parks. Same OpenStreetMap data, different drawing.
-PROVIDERS.stadia_bright = { ...PROVIDERS.stadia_smooth, label: "Stadia Maps · OSM Bright", url: "https://tiles.stadiamaps.com/tiles/osm_bright/{z}/{x}/{y}.png", short: "Detailed", hint: "Shops, fuel, food, hotels and other places at street zoom" };
-PROVIDERS.stadia_outdoors = { ...PROVIDERS.stadia_smooth, label: "Stadia Maps · Outdoors", url: "https://tiles.stadiamaps.com/tiles/outdoors/{z}/{x}/{y}.png", short: "Terrain", hint: "Terrain, parks and places" };
+// No street tile provider is configured (the street tile service trial ended): the caller always draws its built-in base
+// (OpenStreetMap major roads, cities and towns). Add an entry here to bring street tiles back; the code below handles it.
+const PROVIDERS = {};
 
 const PREF = "voltplan.basemap.v1", STYLE_PREF = "voltplan.basemap.style.v1";
 
-function createBasemap(container, { provider = "stadia_smooth", onChange } = {}) {
+function createBasemap(container, { provider = Object.keys(PROVIDERS)[0], onChange } = {}) {
+  if (!PROVIDERS[provider]) return { paint() {}, active: () => false, isOn: () => true, setOn() {}, status: () => ({ provider: null, on: true, active: false, keyed: false, skipped: "no_provider" }), styles: () => [], style: () => null, setStyle() {} };
   let style = (() => { try { const s = localStorage.getItem(STYLE_PREF); return s && PROVIDERS[s] ? s : provider; } catch { return provider; } })();
   let P = PROVIDERS[style]; const key = P.key();
   const canvas = document.createElement("canvas");
@@ -3380,7 +3368,7 @@ function createScenarioMap(root, M, { onSelect, legend }) {
   const base = createBasemap(root, { onChange: () => { syncBaseToggle(); draw(); } });
   // no on/off control (removed at the user's request): the street map is always on; the root flags when tiles fall back to the built-in base
   if (!base.isOn()) base.setOn(true);
-  function syncBaseToggle() { const off = base.isOn() && !base.active(); root.classList.toggle("is-basemap-unavailable", off);
+  function syncBaseToggle() { const off = base.isOn() && !base.active() && base.status().skipped !== "no_provider"; root.classList.toggle("is-basemap-unavailable", off);
     root.title = off ? "Street tiles unavailable here (offline, refused, or opened from disk without a key): the built-in base is shown" : ""; }
   syncBaseToggle();
   const KM_PER_DEG_LON = project(0, 1)[0], KM_PER_DEG_LAT = project(1, 0)[1]; // inverse of the engine projection (separable)
@@ -6337,8 +6325,8 @@ async function initScenarioWorkspace(root) {
   // ⚙ menu: street-map style (Plain = quiet default; Detailed = shops, fuel, food, hotels at street zoom). Kept outside .sw-layers on purpose.
   const styleGroup = el("fieldset", { class: "sw-menu-group sw-basemap-styles", "data-basemap-styles": "" }, el("legend", {}, "Street map"),
     map.basemapStyles().map((s) => el("label", { title: s.hint }, el("input", { type: "radio", name: "sw-basemap-style", value: s.id, checked: s.selected, onchange: () => map.setBasemapStyle(s.id) }), el("span", {}, s.label, el("small", {}, s.hint)))),
-    el("p", { class: "sw-menu-note", text: "Places come from OpenStreetMap through Stadia Maps and show at street zoom." }));
-  layerMenu.append(styleGroup);
+    el("p", { class: "sw-menu-note", text: "Places come from OpenStreetMap and show at street zoom." }));
+  if (map.basemapStyles().length) layerMenu.append(styleGroup); // no street tile provider: the built-in road map needs no choice
 
   function syncMapControls() {
     metricSel.value = METRICS.some(([v]) => v === state.metric) ? state.metric : (state.metric = "stateCar");

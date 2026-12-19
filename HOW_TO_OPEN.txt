@@ -10,10 +10,7 @@ Contents
   app.bundle.js     the application code
   src/, public/     styles and the hero image
 
-Internet is used for one thing: Stadia street tiles behind the BEE map and the workspace map. If this folder was built with a Stadia API
-key they load everywhere (from disk or any web address); otherwise only on localhost or a domain registered with
-Stadia Maps. Wherever they cannot load (no key, offline) both maps draw their built-in road map (OpenStreetMap major
-roads, cities and towns) instead. Nothing else needs a network connection.
+No internet is needed: both charger maps draw a built-in road map (OpenStreetMap major roads, cities and towns).
 
 Scenarios you save are kept in this browser only (localStorage); use Export JSON in the workspace to keep them.
 Rebuild from the repository with: python scripts/build_site.py
