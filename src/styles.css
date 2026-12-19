@@ -280,3 +280,9 @@ h1 em, h2 em { color: var(--sun); font-style: normal; }
 @media (max-width: 760px) { .pe-portfolio-grid { grid-template-columns: 1fr; } }
 .pe-subhead { margin: 16px 0 4px; font-size: 13px; color: var(--ink); }
 .gap-panel-heading>.frame-fullscreen { flex:none;border:0;background:none;padding:0;cursor:pointer;color:var(--color-success-700);font:inherit;font-size: 11px;font-weight:750; }.gap-panel-heading>.frame-fullscreen:hover { text-decoration:underline; }.gap-map-frame:fullscreen { width:100vw;height:100vh;border:0;background:var(--color-white); }
+
+/* Evidence & Data: download panel (src/modules/evidence.js renderDownloads) */
+.data-files { margin: 0; padding-left: 1.1em; }
+.data-files li { overflow-wrap: anywhere; }
+.data-other { margin-top: 12px; }
+.data-other > summary { cursor: pointer; font-weight: 600; }

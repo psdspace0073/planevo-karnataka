@@ -83,6 +83,48 @@ async function renderPhase1Register(content) {
   } catch (e) { /* register is optional; the catalogue stands alone */ }
 }
 
+// Download the data: open-licence files on the project's GitHub release (scripts/publish_data.py writes the index);
+// every other source links to its publisher, because its licence does not clearly allow redistribution.
+const DOWNLOADS_URL = "/outputs/web/data_downloads.json";
+const mb = (b) => (b >= 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1e3))} KB`);
+function link(href, text) { const a = element("a", "", text); a.href = href; a.target = "_blank"; a.rel = "noopener"; return a; }
+async function renderDownloads(content) {
+  try {
+    const r = await dbFetch(DOWNLOADS_URL);
+    if (!r.ok) return;
+    const idx = await r.json(), open = idx.sources.filter((s) => s.files.length), other = idx.sources.filter((s) => !s.files.length);
+    const box = element("details", "evidence-source data-downloads");
+    box.open = true;
+    const sum = element("summary", "evidence-summary"), id = element("span", "evidence-identity");
+    id.append(element("b", "", "Download the data"), element("small", "", `Open-licence files, free on GitHub · release ${idx.release.tag}`));
+    sum.append(id, element("span", "evidence-count", `${idx.files} files · ${mb(idx.bytes)}`), element("span", "evidence-status status-available", "download"));
+    box.append(sum);
+    const table = (rows, cols, cell) => {
+      const wrap = element("div", "gap-table-wrap"), t = element("table", "gap-table"), head = element("tr"), body = element("tbody"), thead = element("thead");
+      cols.forEach((h) => { const th = element("th", "", h); th.scope = "col"; head.append(th); });
+      thead.append(head);
+      rows.forEach((s) => { const tr = element("tr"); cell(s).forEach((v) => { const td = element("td"); td.append(v); tr.append(td); }); body.append(tr); });
+      t.append(thead, body); wrap.append(t); return wrap;
+    };
+    const name = (s) => { const f = document.createDocumentFragment(); f.append(element("b", "", s.id), ` ${s.name}`); return f; };
+    box.append(table(open, ["Source", "Licence", "Files"], (s) => {
+      const ul = element("ul", "data-files");
+      s.files.forEach((f) => { const li = element("li"), a = link(f.url, f.name); a.title = `SHA-256 ${f.sha256}`; li.append(a, ` ${mb(f.bytes)}`); ul.append(li); });
+      return [name(s), s.licence, ul];
+    }));
+    const rest = element("details", "data-other");
+    rest.append(element("summary", "", `${other.length} other sources: get them from the publisher`));
+    rest.append(table(other, ["Source", "Licence or terms", "Where to get it"], (s) => [name(s), s.licence || "Not recorded",
+      /^https?:\/\//.test(s.source_url) ? link(s.source_url, "Publisher's page") : element("span", "", s.source_url || "Not recorded")]));
+    box.append(rest);
+    const note = element("p", "gap-source-note");
+    note.append("Hover a file for its SHA-256. Keep the attribution each licence asks for: OpenStreetMap under ODbL (copies stay ODbL), India Data Portal under ODC-BY, WorldPop under CC BY 4.0. ",
+      link(idx.release.url, "All files on GitHub"), ".");
+    box.append(note);
+    content.prepend(box);
+  } catch (e) { /* the download index is optional; the catalogue stands alone */ }
+}
+
 function element(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -154,7 +196,7 @@ async function initEvidenceModule(root) {
       resultCount.textContent = `${filtered.length} of ${sources.length} sources`;
     };
 
-    renderPhase1Register(content);
+    renderPhase1Register(content).then(() => renderDownloads(content)); // downloads end up first
     search.addEventListener("input", render);
     statusFilter.addEventListener("change", render);
     render();
@@ -1035,7 +1077,7 @@ function buildParams(M) {
       options: [["low", "Low (e-2W all slow 0.78 kW)"], ["base", `Base (S38: e-2W ${e.capacity_model.vehicle_power_kw.lev.two_wheeler.base} kW, car 3.3/25 kW, cab 7.2/50 kW)`], ["high", "High (vehicle never limits: gun rating)"]],
       help: "Layered model: delivered power = min(gun kW, vehicle kW), from S38 Table 6 (CSTEP market review, 2023). Faster guns add no energy capacity where vehicles cannot draw it." },
     { id: "cap.viability", phase: 3, reg: ["B10"], label: "Minimum Utilisation for Viability (%)", type: "range", def: e.capacity_model.viability_utilisation_24h.base, min: 0.01, max: 1, step: 0.01, map: false, pct: true,
-      help: "An illustrative assumption, not a Karnataka benchmark: the minimum share of a charger's 24-hour capacity that must be used for a site to count as viable (8–10% is cited, Round 1 [7], basis not stated; default 9%). It changes viability labels (the 'below viability' band and the upper end of the build window), never charger counts or site selection. Range 1–100%: at 0% the build-window count divides by zero." },
+      help: "An illustrative assumption, not a Karnataka benchmark: the minimum share of a charger's 24-hour capacity that must be used for a site to count as viable (8–10% is cited, Design doc [7], basis not stated; default 9%). It changes viability labels (the 'below viability' band and the upper end of the build window), never charger counts or site selection. Range 1–100%: at 0% the build-window count divides by zero." },
     { id: "cap.utilisation", phase: 3, reg: ["B10"], label: "Charger utilisation u (retired)", type: "range", def: e.utilisation.base, min: 0.02, max: 0.2, step: 0.01, map: false, retired: true,
       help: "Retired: used only by the previous capacity model, kept for exact reproduction of earlier versions in tests." },
     { id: "cap.hours", phase: 3, reg: ["B12"], label: "Operating hours per day H", type: "range", def: e.hours_per_day.base, min: 8, max: 24, step: 1, map: false, help: "Assumption 12 / 18 / 24: no Karnataka source gives charger hours (S48). Layered model: sets operational capacity and caps practical occupancy at H/24." },
@@ -1148,7 +1190,7 @@ function buildParams(M) {
     { id: "plan.unitCaps", phase: 5, reg: [], label: "District budget caps (₹ lakh per district unit)", type: "unitcaps", def: {}, map: true,
       help: "Optional ceiling on new-site public spend in a district unit, set in the District budget table. The planner skips candidates that would take a unit over its cap; back-ups, locks and district floors are placed first and count toward it. Empty = statewide budget only (engine default)." },
     { id: "plan.redundancyShare", phase: 5, reg: ["C8"], label: "Redundancy budget share", type: "range", def: c.decision.redundancy_budget_share.value, min: 0, max: 0.5, step: 0.05, map: true, help: `Back-up sites near single points of failure for towns. The pool is ${M.b.redundancy_candidates.length} candidates (one per critical site serving a town, screened at the baseline supply and costed at the plan's own per-site cost), so once the pool is funded larger shares add no further sites.` },
-    { id: "delivery.lead", phase: 5, reg: ["G1", "D4"], label: "Lead time: sanction to operational charger (months)", type: "range", def: c.region_states.lead_time_months[c.region_states.lead_time_months.basis_selected].base, min: 3, max: 48, step: 1, map: true, help: "Decision date = shortage date − lead time (Round 1 eq. 4). Default 24 = provisional value inside programme evidence: FAME-II planned 12 months; 71% of sanctioned stations operational after 35 months (S65). Previous unsourced value: 12." },
+    { id: "delivery.lead", phase: 5, reg: ["G1", "D4"], label: "Lead time: sanction to operational charger (months)", type: "range", def: c.region_states.lead_time_months[c.region_states.lead_time_months.basis_selected].base, min: 3, max: 48, step: 1, map: true, help: "Decision date = shortage date − lead time (Design doc eq. 4). Default 24 = provisional value inside programme evidence: FAME-II planned 12 months; 71% of sanctioned stations operational after 35 months (S65). Previous unsourced value: 12." },
     { id: "delivery.gridDelay", phase: 5, reg: ["G1", "G5"], label: "ESCOM-reported grid connection delay (months)", type: "number", def: 0, min: 0, max: 24, step: 1, map: true, external: true, help: "External input added to the lead time." },
   ]);
 }
@@ -2311,7 +2353,7 @@ function staticEvidence(data, bundleHash) {
   box.append(el("h4", null, "Gap register and non-build interventions (default configuration)"),
     table(["Gap type", "High", "Medium", "Low", "Unknown / not assessed"], Object.entries(s.gap_register_severity || {}).map(([k, v]) => [k, fmt(v.high || 0), fmt(v.medium || 0), fmt(v.low || 0), fmt((v.unknown || 0) + (v["not assessed"] || 0))])),
     el("p", "sw-small", `Non-build interventions (${d ? d.interventions.ladder.length : "unknown"} rows): ${Object.entries(s.intervention_counts || {}).map(([k, v]) => `${k} (${fmt(v)})`).join("; ")}. Per-unit flags and interventions are in the District units view.`));
-  box.append(el("h4", null, "Round 1 validation matrix"), table(["Test", "Outcome"], (s.validation_matrix || []).map((v) => [v.test, v.outcome])));
+  box.append(el("h4", null, "Design doc validation matrix"), table(["Test", "Outcome"], (s.validation_matrix || []).map((v) => [v.test, v.outcome])));
   return box;
 }
 
@@ -4785,7 +4827,7 @@ return { createDecisionFile };
 })();
 // ---- src/modules/compare-mode.js
 __m["src/modules/compare-mode.js"] = (() => {
-// Compare Mode (PORTION2_PRODUCT_SCOPE_SPECIFICATIONS.md section 4): two or three independently editable copies of a plan, side by side.
+// Compare Mode : two or three independently editable copies of a plan, side by side.
 // Each view has its own engine (the bundle is shared read-only) and its own parameters; the workspace plan is never touched
 // until the officer adopts a view. Every number comes from that view's engine run.
 const { createEngine, kpis, sameScope } = __m["src/engine/engine-core.js"];
@@ -7315,12 +7357,12 @@ async function initScenarioWorkspace(root) {
           shortage_car_central: r.shortage.car.byScenario.central, decision_car: r.shortage.car.decision, extra_car_chargers: r.addl.car,
           corridor_gap_km: rnd(out.corridorGap.unitKm[ui], 1), urban_gap_cells: out.urbanGap.unitGap[ui], planned_sites: out.planner.perUnit[ui].sites,
           planned_public_cost_inr_lakh: rnd(out.planner.perUnit[ui].cost, 2), status: "estimate (registering-office demand)" } }; });
-    return { type: "FeatureCollection", name: "voltplan_scenario", crs_note: "WGS84 (EPSG:4326) longitude, latitude; district rings simplified (Douglas-Peucker 0.004 deg)",
+    return { type: "FeatureCollection", name: "planevo_scenario", crs_note: "WGS84 (EPSG:4326) longitude, latitude; district rings simplified (Douglas-Peucker 0.004 deg)",
       vintage, parameters: state.params, features: [...units, ...sites] };
   }
   function exportGeoJSON() {
     const blob = new Blob([JSON.stringify(scenarioGeoJSON())], { type: "application/geo+json" });
-    const a = el("a", { href: URL.createObjectURL(blob), download: "voltplan-scenario.geojson" }); document.body.append(a); a.click(); a.remove();
+    const a = el("a", { href: URL.createObjectURL(blob), download: "planevo-scenario.geojson" }); document.body.append(a); a.click(); a.remove();
   }
   function drawMap() { map.render({ view: state.view || "custom", out: state.out, cmp: state.cmpOut || baselineOut, metric: state.metric, layers: state.layers, selection: state.selection, params: state.params, edit: editMode && editMode.kind !== "locks" ? { ...editMode.pending, mode: editMode.mode } : null, lockEdit: editMode && editMode.kind === "locks" ? editMode.pending : null }); }
   function renderAll() {
@@ -7714,7 +7756,7 @@ return { toast, initDesignShell };
 // ---- src/modules/page-views.js
 __m["src/modules/page-views.js"] = (() => {
 // Three pages in one document: the landing page, the Scenario Workspace and Evidence & Data. The site stays one file that opens
-// from disk (see CLAUDE.md "Self-contained site"), so the pages are views switched by the URL hash rather than separate HTML files.
+// from disk (see README "Self-contained site"), so the pages are views switched by the URL hash rather than separate HTML files.
 // Between views a navy curtain rises, the line illustration draws in (design system p.25 Storyboard B: ground, charger, skyline at
 // 40%, car, copper scooter last, staggered 120 ms), the view swaps underneath and the curtain lifts away (after the Endel manifesto).
 const VIEWS = { workspace: "scenario-workspace", evidence: "evidence-data", roadmap: "scalability-roadmap", welcome: "welcome" };

@@ -1,4 +1,4 @@
-VoltPlan - Karnataka EV charging infrastructure planning (self-contained site)
+Planevo - Karnataka EV charging infrastructure planning (self-contained site)
 
 Open:   double-click index.html (Chrome, Edge or Firefox). No install, server or internet needed.
 Share:  send this whole folder (zip it), or upload it unchanged to any static host

@@ -1,5 +1,5 @@
 /* 03 Scalability Roadmap (#scalability-roadmap, page-views.js "roadmap"): a static, scrollable infographic of
-   NATIONAL_SCALABILITY_STRATEGY.md in the style of Gemini_Generated_Image_p2wx5up2wx5up2wx.png. Frontend only; no data. */
+   NATIONAL_SCALABILITY_STRATEGY.md in the style of a design mock-up. Frontend only; no data. */
 html:not([data-page="roadmap"]) #scalability-roadmap { display: none; }
 html[data-page="roadmap"] #main > section:not(#scalability-roadmap, #scenario-workspace, #evidence-data) { display: none; }
 
